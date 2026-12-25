@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Workout Log</title>
+
+  <!-- Makes it open full screen from the home screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Workouts">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#b2464a" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#6d262d" media="(prefers-color-scheme: dark)">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="statusbar"></div>
+  <main>
+    <header id="nav" hidden>
+      <button id="back" class="back" type="button" aria-label="Back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <div><strong id="nav-title"></strong><span id="nav-subtitle"></span></div>
+    </header>
+    <div id="screen">
+      <p class="message">The workout log couldn't start. Check plan.js for a missing comma, quote or bracket.</p>
+    </div>
+  </main>
+  <button id="cheer" type="button" aria-live="polite" hidden></button>
+  <footer id="savebar" hidden>
+    <p id="status" role="status"></p>
+    <button id="save" class="save" type="button">Save workout</button>
+  </footer>
+
+  <script src="plan.js"></script>
+  <script src="progress.js"></script>
+  <script src="backup.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
