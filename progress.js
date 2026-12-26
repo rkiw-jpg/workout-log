@@ -66,16 +66,27 @@ function openProgressScreen(active) {
   window.scrollTo(0, 0);
 }
 
+// The Charts tab lists the days. Tapping one opens that day's charts.
 function showCharts() {
   openProgressScreen("charts");
-  const seen = new Set();
-  for (const day of PLAN) {
-    for (const exercise of day.exercises) {
-      if (seen.has(exercise.id)) continue;
-      seen.add(exercise.id);
-      screen.append(chartCard(exercise));
-    }
-  }
+  PLAN.forEach((day, index) => {
+    const button = el("button", { type: "button", className: "card glass day" },
+      el("span", {},
+        el("small", {}, "Day " + (index + 1)),
+        el("strong", {}, day.name),
+        el("small", {}, day.exercises.length + (day.exercises.length === 1 ? " exercise" : " exercises"))),
+      el("span", { className: "chevron", ariaHidden: "true" }, "›"));
+    button.addEventListener("click", () => showDayCharts(day));
+    screen.append(button);
+  });
+}
+
+function showDayCharts(day) {
+  view = "progress";
+  showHeader("Progress", "All charts", showCharts);
+  screen.replaceChildren(heading("Progress for", day.name));
+  day.exercises.forEach((exercise) => screen.append(chartCard(exercise)));
+  window.scrollTo(0, 0);
 }
 
 function chartCard(exercise) {
