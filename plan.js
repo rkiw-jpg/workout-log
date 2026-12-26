@@ -23,32 +23,49 @@
 const PLAN = [
   {
     id: "day-1",
-    name: "Lower Body",
+    name: "Lower A",
     exercises: [
-      { id: "back-squat",        name: "Back Squat",        sets: 3, reps: "8" },
-      { id: "romanian-deadlift", name: "Romanian Deadlift", sets: 3, reps: "10" },
-      { id: "leg-press",         name: "Leg Press",         sets: 3, reps: "12" },
-      { id: "walking-lunge",     name: "Walking Lunge",     sets: 2, reps: "10 each leg" }
+      { id: "hip-thrust",        name: "Hip Thrust",        sets: 3, reps: "8-10" },
+      { id: "bulgarian-squat", name: "Bulgarian Split Squat", sets: 2, reps: "10-12" },
+      { id: "b-stance-rdl",         name: "B-Stance RDL",         sets: 3, reps: "8" }
     ]
   },
   {
     id: "day-2",
-    name: "Upper Body",
+    name: "Lower B",
     exercises: [
-      { id: "db-bench-press", name: "Dumbbell Bench Press", sets: 3, reps: "8-10" },
-      { id: "lat-pulldown",   name: "Lat Pulldown",         sets: 3, reps: "10" },
-      { id: "shoulder-press", name: "Shoulder Press",       sets: 3, reps: "10" },
-      { id: "biceps-curl",    name: "Biceps Curl",          sets: 2, reps: "12" }
+      { id: "glute-kickback", name: "Glute Med Kickback", sets: 3, reps: "12" },
+      { id: "leg-press",   name: "Single Leg Press",         sets: 3, reps: "8" },
+      { id: "hip-abductions", name: "Seated Hip Abduction",       sets: 3, reps: "15" }
     ]
   },
   {
     id: "day-3",
-    name: "Full Body",
+    name: "Lower C",
     exercises: [
-      { id: "deadlift",    name: "Deadlift",        sets: 3, reps: "5" },
-      { id: "hip-thrust",  name: "Hip Thrust",      sets: 3, reps: "10" },
-      { id: "cable-row",   name: "Seated Cable Row", sets: 3, reps: "10" },
-      { id: "goblet-squat", name: "Goblet Squat",   sets: 2, reps: "12" }
+      { id: "leg-curl",    name: "Leg Curl",        sets: 2, reps: "12-15" },
+      { id: "goblet-squat",  name: "Goblet Squat",      sets: 3, reps: "8-12" },
+      { id: "bstance-hip-thrust",   name: "B-Stance Hip Thrust", sets: 3, reps: "8" }
+    ]
+  },
+  {
+    id: "day-4",
+    name: "Shoulders & Back",
+    exercises: [
+      { id: "db-shoulder-press",    name: "DB Shoulder Press",        sets: 3, reps: "6-10" },
+      { id: "lat-raise",  name: "Lat Raise",      sets: 3, reps: "8-10" },
+      { id: "lat-pulldown",   name: "Lat Pulldown", sets: 3, reps: "8-10" },
+      { id: "cable-row", name: "Low Seated Cable Row",   sets: 3, reps: "10-12" },
+      { id: "cable-rear-delt-fly", name: "Single Arm Cable Rear Delt Fly",   sets: 3, reps: "10" }
+    ]
+  },
+  {
+    id: "abs",
+    name: "Abs",
+    exercises: [
+      { id: "hanging-raises",    name: "Hanging Leg Raises",        sets: 3, reps: "AMRAP" },
+      { id: "cable-crunches",  name: "Cable Crunches",      sets: 3, reps: "10" },
+      { id: "incline-bench-situps",   name: "Incline Sit Ups", sets: 3, reps: "10" }
     ]
   }
 ];
