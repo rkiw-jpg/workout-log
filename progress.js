@@ -60,7 +60,7 @@ function openProgressScreen(active) {
   currentDayId = null;
   data.openDay = null;
   persist();
-  showHeader("Workout log", "All days", showDays);
+  showHeader("Workout log", "All workouts", showDays);
   setSaveBar(false);
   screen.replaceChildren(heading("Your", "Progress"), tabs(active));
   window.scrollTo(0, 0);
@@ -69,10 +69,9 @@ function openProgressScreen(active) {
 // The Charts tab lists the days. Tapping one opens that day's charts.
 function showCharts() {
   openProgressScreen("charts");
-  PLAN.forEach((day, index) => {
+  PLAN.forEach((day) => {
     const button = el("button", { type: "button", className: "card glass day" },
       el("span", {},
-        el("small", {}, "Day " + (index + 1)),
         el("strong", {}, day.name),
         el("small", {}, day.exercises.length + (day.exercises.length === 1 ? " exercise" : " exercises"))),
       el("span", { className: "chevron", ariaHidden: "true" }, "›"));

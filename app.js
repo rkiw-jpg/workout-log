@@ -159,14 +159,13 @@ function showDays() {
   setSaveBar(false);
 
   screen.replaceChildren(heading("Choose your", "Workout"));
-  PLAN.forEach((day, index) => {
+  PLAN.forEach((day) => {
     const dates = Object.values(data.logs).filter((l) => l.dayId === day.id).map((l) => l.date).sort();
     let note = dates.length ? "Last done " + niceDate(dates[dates.length - 1]) : "Not done yet";
     if (Object.keys(data.drafts[day.id] || {}).length) note = "Unsaved weights";
 
     const button = el("button", { type: "button", className: "card glass day" },
       el("span", {},
-        el("small", {}, "Day " + (index + 1)),
         el("strong", {}, day.name),
         el("small", {}, note)),
       el("span", { className: "chevron", ariaHidden: "true" }, "›"));
@@ -192,9 +191,9 @@ function showDay(dayId) {
   data.openDay = dayId;
   persist();
   view = "day";
-  showHeader("Day " + (PLAN.indexOf(day) + 1),
+  showHeader(
     new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }),
-    showDays);
+    "All workouts", showDays);
   setSaveBar(true);
 
   screen.replaceChildren(heading("Today's workout", day.name));
