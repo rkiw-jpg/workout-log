@@ -5,7 +5,8 @@
    files again. If you changed anything, the new copy is saved and the app
    reloads. You do NOT need to change a version number after editing plan.js. */
 const CACHE = "workout-log";
-const FILES = ["./", "styles.css", "app.js", "progress.js", "backup.js", "plan.js",
+const FILES = ["./", "styles.css", "app.js", "progress.js", "backup.js", "calendar.js",
+  "plan.js",
   "manifest.webmanifest", "apple-touch-icon.png"];
 
 // Gets one file, and refuses anything that looks wrong (such as a Wi-Fi

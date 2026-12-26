@@ -11,8 +11,10 @@ function allWorkouts() {
     .sort((a, b) => b.log.date.localeCompare(a.log.date) || b.log.savedAt - a.log.savedAt);
 }
 
-// The name in plan.js, or the name it had when saved if it was removed.
+// The name it had that day. Without a workout, the name in plan.js.
 function exerciseName(id, log) {
+  const then = log && log.exercises && log.exercises.find((e) => e.id === id);
+  if (then) return then.name;
   for (const day of PLAN) {
     const found = day.exercises.find((e) => e.id === id);
     if (found) return found.name;
@@ -21,6 +23,7 @@ function exerciseName(id, log) {
 }
 
 function dayName(log) {
+  if (log.dayName) return log.dayName;
   const day = PLAN.find((d) => d.id === log.dayId);
   return day ? day.name : "Old workout";
 }
@@ -60,7 +63,7 @@ function openProgressScreen(active) {
   currentDayId = null;
   data.openDay = null;
   persist();
-  showHeader("Workout log", "All workouts", showDays);
+  showHeader("Workout log", "Today", showDays);
   setSaveBar(false);
   screen.replaceChildren(heading("Your", "Progress"), tabs(active));
   window.scrollTo(0, 0);
@@ -202,53 +205,57 @@ function showHistory() {
   }
 }
 
-function deleteWorkout(key) {
+function deleteWorkout(key, back = showHistory) {
   const log = data.logs[key];
-  if (!log) return showHistory();
+  if (!log) return back();
   if (!confirm("Delete " + dayName(log) + " from " + niceDate(log.date) + "? This can't be undone.")) return;
   delete data.logs[key];
   if (!persist()) {
     data.logs[key] = log;
     alert("Couldn't delete on this phone.");
   }
-  showHistory();
+  back();
 }
 
-/* ---------- Fixing one workout ---------- */
+/* ---------- Fixing or adding one workout ---------- */
 
-function showEdit(key) {
-  const log = data.logs[key];
-  if (!log) return showHistory();
+// "fresh" is an empty workout, used when adding one for a past date.
+function showEdit(key, back = showHistory, fresh) {
+  const log = data.logs[key] || fresh;
+  if (!log) return back();
+  const adding = !data.logs[key];
   view = "edit";
-  showHeader("Fix a workout", niceDate(log.date), showHistory);
+  showHeader(adding ? "Add a workout" : "Fix a workout", niceDate(log.date), back);
 
-  // The day's exercises, plus any saved ones that are no longer on that day.
-  const day = PLAN.find((d) => d.id === log.dayId);
-  const ids = new Set([...(day ? day.exercises.map((e) => e.id) : []), ...Object.keys(log.weights)]);
   const boxes = new Map();
-
-  screen.replaceChildren(heading("Edit", dayName(log)));
-  for (const id of ids) {
-    const name = exerciseName(id, log);
+  screen.replaceChildren(heading(adding ? "Add" : "Edit", dayName(log)));
+  for (const exercise of loggedExercises(log)) {
+    const id = exercise.id;
     const stepper = weightStepper({
-      name,
+      name: exercise.name,
       value: log.weights[id] === undefined ? "" : String(log.weights[id])
     });
     boxes.set(id, stepper.input);
-    screen.append(el("section", { className: "card glass" }, el("h2", {}, name), stepper.row));
+    screen.append(el("section", { className: "card glass" },
+      el("h2", {}, exercise.name),
+      el("p", { className: "target" }, targetText(exercise)),
+      stepper.row));
   }
 
   const message = el("p", { className: "form-message", role: "status" });
-  const keep = el("button", { type: "button", className: "save" }, "Save changes");
-  keep.addEventListener("click", () => saveEdit(key, boxes, message));
-  const remove = el("button", { type: "button", className: "same danger" }, "Delete workout");
-  remove.addEventListener("click", () => deleteWorkout(key));
-  screen.append(message, keep, remove);
+  const keep = el("button", { type: "button", className: "save" }, adding ? "Save workout" : "Save changes");
+  keep.addEventListener("click", () => saveEdit(key, log, boxes, message, back));
+  screen.append(message, keep);
+  if (!adding) {
+    const remove = el("button", { type: "button", className: "same danger" }, "Delete workout");
+    remove.addEventListener("click", () => deleteWorkout(key, back));
+    screen.append(remove);
+  }
   window.scrollTo(0, 0);
 }
 
-function saveEdit(key, boxes, message) {
-  const old = data.logs[key];
+function saveEdit(key, old, boxes, message, back) {
+  const adding = !data.logs[key];
   const weights = {};
   const changed = [];
 
@@ -262,11 +269,17 @@ function saveEdit(key, boxes, message) {
     if ((number === null ? undefined : number) !== old.weights[id]) changed.push(id);
   }
   if (!Object.keys(weights).length) {
-    message.textContent = "To remove every weight, use Delete workout.";
+    message.textContent = adding ? "Enter at least one weight first." : "To remove every weight, use Delete workout.";
     return;
   }
 
-  data.logs[key] = Object.assign({}, old, { weights });
+  const bests = adding ? newBests(old, weights) : [];
+  const previousExtra = data.extras[old.date];
+  data.logs[key] = Object.assign({ savedAt: Date.now() }, old, { weights });
+  if (previousExtra && previousExtra.rest) {
+    if (previousExtra.cardio) data.extras[old.date] = Object.assign({}, previousExtra, { rest: false });
+    else delete data.extras[old.date];
+  }
   // Otherwise older unsaved typing would cover up the fix on today's screen.
   const draft = old.date === today() && data.drafts[old.dayId];
   if (draft) {
@@ -274,9 +287,11 @@ function saveEdit(key, boxes, message) {
     if (!Object.keys(draft).length) delete data.drafts[old.dayId];
   }
   if (!persist()) {
-    data.logs[key] = old;
+    if (adding) delete data.logs[key]; else data.logs[key] = old;
+    if (previousExtra) data.extras[old.date] = previousExtra;
     message.textContent = "Couldn't save on this phone.";
     return;
   }
-  showHistory();
+  back();
+  cheer(bests);
 }
